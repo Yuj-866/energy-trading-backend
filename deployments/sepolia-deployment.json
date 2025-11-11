@@ -1,0 +1,12 @@
+{
+  "network": "sepolia",
+  "chainId": "11155111",
+  "deployer": "0x476F5590515C6F5f2a375e1dE331E1dE60d24db4",
+  "timestamp": "2025-11-11T16:49:34.783Z",
+  "contracts": {
+    "energyToken": "0xc399B4426dD8776e4Fa47Bd91F5042419D855242",
+    "dataRegistry": "0x9DA11C69D825aB21f8ddb17A32ff3602e43200C4",
+    "priceOracle": "0xf22319e351ce538FeaFCBb975d6bda6F1Fbffbb7",
+    "marketplace": "0xC43B251456b40090A9a0078D09096C1B62B09a80"
+  }
+}

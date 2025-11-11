@@ -1,0 +1,42 @@
+{
+  "name": "energy-trading-backend",
+  "version": "1.0.0",
+  "description": "Blockchain-powered Energy Trading Backend",
+  "main": "backend/server.js",
+  "type": "module",
+  "scripts": {
+    "start": "node backend/server.js",
+    "dev": "node backend/server.js",
+    "test": "node test-endpoints.js",
+    "hardhat": "hardhat",
+    "node": "hardhat node",
+    "compile": "hardhat compile"
+  },
+  "dependencies": {
+    "body-parser": "^1.20.3",
+    "cors": "^2.8.5",
+    "csv-parse": "^5.6.0",
+    "dotenv": "^16.4.5",
+    "ethers": "^6.13.0",
+    "express": "^4.21.2",
+    "multer": "^1.4.5-lts.1",
+    "node-fetch": "^3.3.2"
+  },
+  "devDependencies": {
+    "@nomicfoundation/hardhat-chai-matchers": "^2.0.3",
+    "@nomicfoundation/hardhat-ethers": "^3.0.5",
+    "@nomicfoundation/hardhat-network-helpers": "^1.0.10",
+    "@nomicfoundation/hardhat-verify": "^2.0.3",
+    "@typechain/hardhat": "^9.1.0",
+    "chai": "^4.3.10",
+    "hardhat": "^2.19.5"
+  },
+  "keywords": [
+    "blockchain",
+    "energy",
+    "trading",
+    "backend"
+  ],
+  "author": "",
+  "license": "ISC"
+}
