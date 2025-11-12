@@ -18,3 +18,8 @@
 
 # Hardhat coverage reports
 /coverage
+node_modules/
+.env
+.env.local
+.env.production
+*.log

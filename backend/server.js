@@ -2,19 +2,55 @@ import express from 'express';
 import cors from 'cors';
 import dotenv from 'dotenv';
 import path from 'path';
+import fs from 'fs';
 import { fileURLToPath } from 'url';
+import multer from 'multer';
 
 dotenv.config();
 
 import energyRoutes from './routes/energy.js';
 import healthRoutes from './routes/health.js';
-import matlabParser from './services/matlabParser.js';  // ← ADD THIS
+import matlabParser from './services/matlabParser.js';
 import errorHandler from './middleware/errorHandler.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const app = express();
+
+// ============================================================
+// 📁 MULTER CONFIGURATION FOR FILE UPLOADS
+// ============================================================
+
+// Ensure uploads directory exists
+const uploadsDir = path.join(__dirname, '../uploads/processed');
+if (!fs.existsSync(uploadsDir)) {
+  fs.mkdirSync(uploadsDir, { recursive: true });
+}
+
+// Configure multer for CSV file uploads
+const storage = multer.diskStorage({
+  destination: (req, file, cb) => {
+    cb(null, uploadsDir);
+  },
+  filename: (req, file, cb) => {
+    cb(null, file.originalname);
+  }
+});
+
+const fileFilter = (req, file, cb) => {
+  if (file.mimetype === 'text/csv' || file.originalname.endsWith('.csv')) {
+    cb(null, true);
+  } else {
+    cb(new Error('Only CSV files are allowed'), false);
+  }
+};
+
+const upload = multer({ 
+  storage: storage,
+  fileFilter: fileFilter,
+  limits: { fileSize: 50 * 1024 * 1024 } // 50MB limit
+});
 
 // ============================================================
 // 🔧 MIDDLEWARE
@@ -68,9 +104,10 @@ app.get('/api/docs', (req, res) => {
       'POST /energy/sell': 'Sell energy tokens',
       'GET /energy/network': 'Get network info',
       'GET /energy/tx-status/:txHash': 'Get transaction status',
-      'POST /energy/process-matlab': 'Process MATLAB CSV file',
+      'POST /energy/upload-matlab-data': 'Upload MATLAB CSV file',
       'GET /energy/matlab-stats': 'Get MATLAB processing stats',
-      'GET /health': 'Health check'
+      'GET /energy/matlab-data/:fileName': 'Get MATLAB data by filename',
+      'GET /api/health': 'Health check'
     }
   });
 });
@@ -86,7 +123,7 @@ app.use((req, res) => {
 app.use(errorHandler);
 
 // ============================================================
-// 👀 START MATLAB DIRECTORY WATCHER - ADD THIS SECTION
+// 👀 START MATLAB DIRECTORY WATCHER
 // ============================================================
 
 matlabParser.watchDirectory(process.env.MATLAB_DATA_PATH);
@@ -105,6 +142,7 @@ app.listen(PORT, () => {
   console.log(`📋 Environment: ${NODE_ENV}`);
   console.log(`🌐 Network: ${process.env.BLOCKCHAIN_NETWORK}`);
   console.log(`⛓️  Chain ID: ${process.env.CHAIN_ID}`);
+  console.log(`📁 Uploads Dir: ${uploadsDir}`);
   console.log('='.repeat(60));
   console.log(`📚 API Docs: http://localhost:${PORT}/api/docs`);
   console.log(`❤️  Health: http://localhost:${PORT}/api/health`);
